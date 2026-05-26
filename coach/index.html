@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>HYPER GOLF | コーチ打刻</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00c853;
+    --green-dark: #00953d;
+    --green-glow: rgba(0,200,83,0.25);
+    --gold: #ffd600;
+    --bg: #0a0f0d;
+    --surface: #111a14;
+    --surface2: #1a2a1e;
+    --border: rgba(0,200,83,0.2);
+    --text: #e8f5e9;
+    --muted: #6a8f6e;
+    --red: #ff4444;
+    --blue: #2196f3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── Header ── */
+  header {
+    width: 100%;
+    padding: 18px 20px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.08em;
+    color: var(--green);
+    text-shadow: 0 0 20px var(--green-glow);
+  }
+  .logo span { color: var(--gold); }
+  .header-badge {
+    margin-left: auto;
+    font-size: 0.7rem;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* ── Main container ── */
+  main {
+    width: 100%;
+    max-width: 480px;
+    padding: 24px 16px 48px;
+    flex: 1;
+  }
+
+  /* ── Screens ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── Section title ── */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  /* ── Coach selector ── */
+  .coach-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .coach-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 8px;
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .coach-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--green);
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+  .coach-btn:active::before { opacity: 0.12; }
+  .coach-btn.selected {
+    border-color: var(--green);
+    background: rgba(0,200,83,0.08);
+    box-shadow: 0 0 0 3px var(--green-glow), inset 0 0 20px rgba(0,200,83,0.05);
+    color: var(--green);
+  }
+  .coach-btn .check {
+    position: absolute;
+    top: 6px; right: 8px;
+    font-size: 0.75rem;
+    color: var(--green);
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+  .coach-btn.selected .check { opacity: 1; }
+
+  /* ── Action buttons ── */
+  .action-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 18px 12px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+  .btn:not(:disabled):active { transform: scale(0.97); }
+
+  .btn-in {
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(0,200,83,0.35);
+  }
+  .btn-out {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-lesson {
+    background: linear-gradient(135deg, #1565c0, #0d47a1);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(33,150,243,0.3);
+    grid-column: 1 / -1;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  /* ── Status card ── */
+  .status-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 20px;
+    display: none;
+  }
+  .status-card.show { display: block; }
+  .status-card .status-icon { font-size: 2rem; margin-bottom: 6px; }
+  .status-card .status-msg {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--green);
+    margin-bottom: 4px;
+  }
+  .status-card .status-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* ── Lesson Form Screen ── */
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    margin-bottom: 24px;
+    padding: 0;
+  }
+  .back-btn:hover { color: var(--text); }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+  .form-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .form-label .required {
+    color: var(--red);
+    margin-left: 3px;
+  }
+  .form-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 14px;
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.18s;
+  }
+  .form-input:focus { border-color: var(--green); }
+  .form-input::placeholder { color: var(--muted); }
+  textarea.form-input { resize: vertical; min-height: 80px; }
+
+  .selected-coach-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,200,83,0.1);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    color: var(--green);
+    margin-bottom: 20px;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--green);
+    border-radius: 30px;
+    padding: 12px 24px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--green);
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+    z-index: 999;
+    white-space: nowrap;
+    box-shadow: 0 8px 32px rgba(0,200,83,0.2);
+  }
+  .toast.error { border-color: var(--red); color: var(--red); }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Loading overlay ── */
+  .loading {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,15,13,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+    display: none;
+  }
+  .loading.show { display: flex; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Time display ── */
+  .current-time {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .time-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.2rem;
+    letter-spacing: 0.05em;
+    color: var(--green);
+    text-shadow: 0 0 30px var(--green-glow);
+    line-height: 1;
+  }
+  .date-small {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">HYPER <span>GOLF</span></div>
+  <div class="header-badge">コーチ専用</div>
+</header>
+
+<main>
+
+  <!-- ① コーチ選択 & 打刻 -->
+  <div id="screen-main" class="screen active">
+    <div class="current-time">
+      <div class="time-big" id="clock">--:--</div>
+      <div class="date-small" id="date-display">読み込み中...</div>
+    </div>
+
+    <p class="section-title">▌ コーチ選択</p>
+    <div class="coach-grid" id="coach-grid">
+      <!-- JS で生成 -->
+    </div>
+
+    <p class="section-title">▌ アクション</p>
+    <div class="action-section">
+      <div class="action-row">
+        <button class="btn btn-in" id="btn-in" disabled onclick="punch('出勤')">▶ 出勤</button>
+        <button class="btn btn-out" id="btn-out" disabled onclick="punch('退勤')">■ 退勤</button>
+      </div>
+      <button class="btn btn-lesson" id="btn-lesson" disabled onclick="goLesson()">📋 レッスン報告</button>
+    </div>
+
+    <div class="status-card" id="status-card">
+      <div class="status-icon" id="status-icon">✅</div>
+      <div class="status-msg" id="status-msg"></div>
+      <div class="status-sub" id="status-sub"></div>
+    </div>
+  </div>
+
+  <!-- ② レッスン報告フォーム -->
+  <div id="screen-lesson" class="screen">
+    <button class="back-btn" onclick="goBack()">← 戻る</button>
+    <p class="section-title">▌ レッスン報告</p>
+    <div class="selected-coach-tag">👤 <span id="lesson-coach-name"></span></div>
+
+    <div class="form-group">
+      <label class="form-label">日にち<span class="required">*</span></label>
+      <input type="date" class="form-input" id="f-date" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">開始時間<span class="required">*</span></label>
+      <input type="time" class="form-input" id="f-time" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">受講者名<span class="required">*</span></label>
+      <input type="text" class="form-input" id="f-student" placeholder="例：山田 太郎" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">備考</label>
+      <textarea class="form-input" id="f-notes" placeholder="レッスン内容・特記事項など"></textarea>
+    </div>
+
+    <button class="btn btn-in" style="width:100%; font-size:1.1rem; padding:18px;" onclick="submitLesson()">
+      送信する
+    </button>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="loading" id="loading"><div class="spinner"></div></div>
+
+<script>
+// ★ GAS デプロイ後にURLを差し替えてください
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxemKWts5ruVifqUJ7vQ6S6WEgQ7A5r2p0irbyscY6vh5yAoF2mrFCRaK_02RclO2QndA/exec";
+
+let selectedCoach = null;
+let coaches = [];
+
+// ── 時計 ──
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,"0");
+  const m = String(now.getMinutes()).padStart(2,"0");
+  document.getElementById("clock").textContent = `${h}:${m}`;
+  const days = ["日","月","火","水","木","金","土"];
+  document.getElementById("date-display").textContent =
+    `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日（${days[now.getDay()]}）`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── コーチ一覧取得 ──
+async function loadCoaches() {
+  try {
+    const res = await fetch(`${GAS_URL}?action=getCoaches`);
+    const data = await res.json();
+    if (data.ok) {
+      coaches = data.data;
+      renderCoaches();
+    }
+  } catch(e) {
+    showToast("コーチ情報の取得に失敗しました", true);
+  }
+}
+
+function renderCoaches() {
+  const grid = document.getElementById("coach-grid");
+  grid.innerHTML = coaches.map(c => `
+    <button class="coach-btn" onclick="selectCoach('${c.id}','${c.name}')">
+      <span class="check">✓</span>
+      ${c.name}
+    </button>
+  `).join("");
+}
+
+function selectCoach(id, name) {
+  selectedCoach = { id, name };
+  document.querySelectorAll(".coach-btn").forEach(btn => btn.classList.remove("selected"));
+  event.currentTarget.classList.add("selected");
+  document.getElementById("btn-in").disabled = false;
+  document.getElementById("btn-out").disabled = false;
+  document.getElementById("btn-lesson").disabled = false;
+}
+
+// ── 出退勤打刻 ──
+async function punch(type) {
+  if (!selectedCoach) return;
+  showLoading(true);
+  try {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "punch", coachName: selectedCoach.name, type })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      const now = new Date(data.datetime);
+      const timeStr = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+      showStatus(type === "出勤" ? "✅" : "👋", `${selectedCoach.name} さんが${type}しました`, `${timeStr} に記録`);
+      showToast(`${type}打刻が完了しました`);
+    } else {
+      showToast(data.error || "打刻に失敗しました", true);
+    }
+  } catch(e) {
+    showToast("通信エラーが発生しました", true);
+  }
+  showLoading(false);
+}
+
+// ── レッスン報告画面 ──
+function goLesson() {
+  if (!selectedCoach) return;
+  document.getElementById("lesson-coach-name").textContent = selectedCoach.name;
+  // 今日の日付をデフォルト
+  const now = new Date();
+  document.getElementById("f-date").value = now.toISOString().split("T")[0];
+  showScreen("screen-lesson");
+}
+
+function goBack() {
+  showScreen("screen-main");
+}
+
+async function submitLesson() {
+  const date    = document.getElementById("f-date").value;
+  const time    = document.getElementById("f-time").value;
+  const student = document.getElementById("f-student").value.trim();
+  const notes   = document.getElementById("f-notes").value.trim();
+
+  if (!date || !time || !student) {
+    showToast("日にち・時間・受講者名は必須です", true);
+    return;
+  }
+
+  showLoading(true);
+  try {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "addLesson",
+        coachName: selectedCoach.name,
+        lessonDate: date,
+        startTime: time,
+        studentName: student,
+        notes
+      })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast("レッスン報告を送信しました");
+      // フォームリセット
+      document.getElementById("f-time").value = "";
+      document.getElementById("f-student").value = "";
+      document.getElementById("f-notes").value = "";
+      setTimeout(() => goBack(), 800);
+    } else {
+      showToast(data.error || "送信に失敗しました", true);
+    }
+  } catch(e) {
+    showToast("通信エラーが発生しました", true);
+  }
+  showLoading(false);
+}
+
+// ── UI ヘルパー ──
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function showStatus(icon, msg, sub) {
+  document.getElementById("status-icon").textContent = icon;
+  document.getElementById("status-msg").textContent = msg;
+  document.getElementById("status-sub").textContent = sub;
+  document.getElementById("status-card").classList.add("show");
+}
+
+let toastTimer;
+function showToast(msg, isError = false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast" + (isError ? " error" : "") + " show";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function showLoading(show) {
+  document.getElementById("loading").classList.toggle("show", show);
+}
+
+// ── 初期化 ──
+loadCoaches();
+</script>
+</body>
+</html>

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HYPER GOLF | 管理画面</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00c853;
+    --green-dark: #00953d;
+    --green-glow: rgba(0,200,83,0.2);
+    --gold: #ffd600;
+    --bg: #0a0f0d;
+    --surface: #111a14;
+    --surface2: #1a2a1e;
+    --border: rgba(0,200,83,0.18);
+    --border2: rgba(0,200,83,0.08);
+    --text: #e8f5e9;
+    --muted: #6a8f6e;
+    --red: #ff4444;
+    --blue: #2196f3;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── Login ── */
+  .login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+  }
+  .login-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--green);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+  .login-logo span { color: var(--gold); }
+  .login-sub {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-bottom: 32px;
+  }
+  .login-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    color: var(--text);
+    font-size: 1rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    outline: none;
+    margin-bottom: 14px;
+    transition: border-color 0.18s;
+  }
+  .login-input:focus { border-color: var(--green); }
+  .login-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: opacity 0.18s;
+  }
+  .login-btn:hover { opacity: 0.88; }
+  .login-err { color: var(--red); font-size: 0.85rem; margin-top: 10px; }
+
+  /* ── Layout ── */
+  #app { display: none; }
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 200;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border2);
+  }
+  .sidebar-logo .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--green);
+    letter-spacing: 0.08em;
+  }
+  .sidebar-logo .logo span { color: var(--gold); }
+  .sidebar-logo .role { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+  nav { padding: 16px 12px; flex: 1; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.9rem;
+    transition: all 0.18s;
+    margin-bottom: 4px;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(0,200,83,0.1); color: var(--green); border-left: 3px solid var(--green); }
+  .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid var(--border2);
+  }
+  .logout-btn {
+    width: 100%;
+    padding: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all 0.18s;
+  }
+  .logout-btn:hover { color: var(--red); border-color: var(--red); }
+
+  .content {
+    margin-left: 220px;
+    padding: 32px;
+    min-height: 100vh;
+  }
+
+  /* ── Panels ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .page-title .accent { color: var(--green); }
+
+  /* ── Cards ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .stat-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; }
+  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--green); }
+
+  /* ── Table ── */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .table-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .table-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex: 1;
+    min-width: 120px;
+  }
+  .filter-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    outline: none;
+  }
+  .filter-input:focus { border-color: var(--green); }
+  select.filter-input { cursor: pointer; }
+
+  .btn-sm {
+    padding: 7px 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: opacity 0.18s;
+  }
+  .btn-sm:hover { opacity: 0.8; }
+  .btn-sm.primary {
+    background: var(--green);
+    color: #fff;
+  }
+  .btn-sm.danger {
+    background: rgba(255,68,68,0.15);
+    color: var(--red);
+    border: 1px solid rgba(255,68,68,0.3);
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 500;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border2);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 16px;
+    font-size: 0.88rem;
+    border-bottom: 1px solid var(--border2);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(0,200,83,0.03); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .badge-in  { background: rgba(0,200,83,0.15); color: var(--green); }
+  .badge-out { background: rgba(255,255,255,0.08); color: var(--muted); }
+
+  .empty-row td {
+    text-align: center;
+    color: var(--muted);
+    padding: 32px;
+    font-size: 0.9rem;
+  }
+
+  /* ── Coach management ── */
+  .add-coach-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    align-items: center;
+  }
+  .coach-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+  }
+  .coach-chip-name { flex: 1; font-size: 0.95rem; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--green);
+    border-radius: 30px;
+    padding: 11px 24px;
+    font-size: 0.88rem;
+    color: var(--green);
+    transition: transform 0.28s cubic-bezier(.34,1.56,.64,1);
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.err { border-color: var(--red); color: var(--red); }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Loading ── */
+  .loading {
+    position: fixed; inset: 0;
+    background: rgba(10,15,13,0.75);
+    display: none; align-items: center; justify-content: center; z-index: 900;
+  }
+  .loading.show { display: flex; }
+  .spinner { width: 38px; height: 38px; border: 3px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ── Mobile ── */
+  @media (max-width: 768px) {
+    .sidebar { width: 100%; height: auto; position: static; flex-direction: row; border-right: none; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .sidebar-logo { display: none; }
+    nav { display: flex; padding: 8px; gap: 4px; flex: 1; }
+    .nav-item { flex-direction: column; gap: 2px; padding: 8px 10px; font-size: 0.7rem; min-width: 60px; }
+    .sidebar-footer { display: none; }
+    .content { margin-left: 0; padding: 16px; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .table-header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Login ── -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">HYPER <span>GOLF</span></div>
+    <div class="login-sub">スタッフ管理画面</div>
+    <input type="password" class="login-input" id="pw-input" placeholder="パスワード" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">ログイン</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- ── App ── -->
+<div id="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo">HYPER <span>GOLF</span></div>
+      <div class="role">管理者ダッシュボード</div>
+    </div>
+    <nav>
+      <button class="nav-item active" onclick="showPanel('attendance')" id="nav-attendance">
+        <span class="nav-icon">🕐</span> 出退勤
+      </button>
+      <button class="nav-item" onclick="showPanel('lessons')" id="nav-lessons">
+        <span class="nav-icon">📋</span> レッスン
+      </button>
+      <button class="nav-item" onclick="showPanel('coaches')" id="nav-coaches">
+        <span class="nav-icon">👥</span> コーチ管理
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="doLogout()">ログアウト</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- 出退勤パネル -->
+    <div class="panel active" id="panel-attendance">
+      <div class="page-title">🕐 出退勤 <span class="accent">ログ</span></div>
+
+      <div class="stats-row" id="att-stats">
+        <div class="stat-card"><div class="stat-label">本日の出勤</div><div class="stat-value" id="stat-in">-</div></div>
+        <div class="stat-card"><div class="stat-label">本日の退勤</div><div class="stat-value" id="stat-out">-</div></div>
+        <div class="stat-card"><div class="stat-label">今月の出勤日数</div><div class="stat-value" id="stat-month">-</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">一覧</span>
+          <input type="date" class="filter-input" id="att-from" onchange="loadAttendance()">
+          <span style="color:var(--muted);font-size:0.8rem;">〜</span>
+          <input type="date" class="filter-input" id="att-to" onchange="loadAttendance()">
+          <select class="filter-input" id="att-coach" onchange="loadAttendance()">
+            <option value="">全コーチ</option>
+          </select>
+          <button class="btn-sm primary" onclick="loadAttendance()">絞り込み</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>日時</th><th>コーチ名</th><th>種別</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="att-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- レッスンパネル -->
+    <div class="panel" id="panel-lessons">
+      <div class="page-title">📋 レッスン <span class="accent">報告</span></div>
+
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">一覧</span>
+          <input type="date" class="filter-input" id="les-from" onchange="loadLessons()">
+          <span style="color:var(--muted);font-size:0.8rem;">〜</span>
+          <input type="date" class="filter-input" id="les-to" onchange="loadLessons()">
+          <select class="filter-input" id="les-coach" onchange="loadLessons()">
+            <option value="">全コーチ</option>
+          </select>
+          <button class="btn-sm primary" onclick="loadLessons()">絞り込み</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>日にち</th><th>開始時間</th><th>コーチ名</th><th>受講者名</th><th>備考</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="les-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- コーチ管理パネル -->
+    <div class="panel" id="panel-coaches">
+      <div class="page-title">👥 コーチ <span class="accent">管理</span></div>
+      <div class="add-coach-row">
+        <input type="text" class="filter-input" id="new-coach-name" placeholder="コーチ名を入力" style="flex:1; padding:11px 14px;">
+        <button class="btn-sm primary" onclick="addCoach()">追加</button>
+      </div>
+      <div id="coach-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="loading" id="loading"><div class="spinner"></div></div>
+
+<script>
+// ★ GAS デプロイ後にURLを差し替えてください
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxemKWts5ruVifqUJ7vQ6S6WEgQ7A5r2p0irbyscY6vh5yAoF2mrFCRaK_02RclO2QndA/exec";
+
+let token = "";
+let allCoaches = [];
+
+// ── ログイン ──
+async function doLogin() {
+  const pw = document.getElementById("pw-input").value;
+  showLoading(true);
+  try {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "adminLogin", password: pw })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      token = data.token;
+      sessionStorage.setItem("hg_token", token);
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      initApp();
+    } else {
+      document.getElementById("login-err").textContent = data.error;
+    }
+  } catch(e) {
+    document.getElementById("login-err").textContent = "通信エラーが発生しました";
+  }
+  showLoading(false);
+}
+
+function doLogout() {
+  token = "";
+  sessionStorage.removeItem("hg_token");
+  location.reload();
+}
+
+// ── 初期化 ──
+async function initApp() {
+  // 今日の日付をデフォルト
+  const today = new Date().toISOString().split("T")[0];
+  const monthStart = today.substring(0, 8) + "01";
+  document.getElementById("att-from").value = monthStart;
+  document.getElementById("att-to").value   = today;
+  document.getElementById("les-from").value = monthStart;
+  document.getElementById("les-to").value   = today;
+
+  await loadCoaches();
+  loadAttendance();
+}
+
+// ── コーチ ──
+async function loadCoaches() {
+  const res = await fetch(`${GAS_URL}?action=getCoaches`);
+  const data = await res.json();
+  if (!data.ok) return;
+  allCoaches = data.data;
+
+  // セレクト更新
+  ["att-coach","les-coach"].forEach(id => {
+    const sel = document.getElementById(id);
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">全コーチ</option>';
+    allCoaches.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.name; opt.textContent = c.name;
+      sel.appendChild(opt);
+    });
+    sel.value = cur;
+  });
+
+  // コーチ一覧レンダリング
+  const list = document.getElementById("coach-list");
+  if (allCoaches.length === 0) {
+    list.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">コーチが登録されていません</p>';
+    return;
+  }
+  list.innerHTML = allCoaches.map(c => `
+    <div class="coach-chip">
+      <span class="coach-chip-name">👤 ${c.name}</span>
+      <button class="btn-sm danger" onclick="deleteCoach('${c.id}','${c.name}')">削除</button>
+    </div>
+  `).join("");
+}
+
+async function addCoach() {
+  const name = document.getElementById("new-coach-name").value.trim();
+  if (!name) { showToast("コーチ名を入力してください", true); return; }
+  showLoading(true);
+  const res = await fetch(GAS_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "addCoach", token, name })
+  });
+  const data = await res.json();
+  showLoading(false);
+  if (data.ok) {
+    document.getElementById("new-coach-name").value = "";
+    showToast(`${name} を追加しました`);
+    loadCoaches();
+  } else { showToast(data.error, true); }
+}
+
+async function deleteCoach(id, name) {
+  if (!confirm(`「${name}」を削除しますか？`)) return;
+  showLoading(true);
+  const res = await fetch(GAS_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "deleteCoach", token, id })
+  });
+  const data = await res.json();
+  showLoading(false);
+  if (data.ok) { showToast(`${name} を削除しました`); loadCoaches(); }
+  else showToast(data.error, true);
+}
+
+// ── 出退勤 ──
+async function loadAttendance() {
+  showLoading(true);
+  const from  = document.getElementById("att-from").value;
+  const to    = document.getElementById("att-to").value;
+  const coach = document.getElementById("att-coach").value;
+  const params = new URLSearchParams({ action:"getAttendance", token, dateFrom: from, dateTo: to });
+  if (coach) params.append("coach", coach);
+
+  const res  = await fetch(`${GAS_URL}?${params}`);
+  const data = await res.json();
+  showLoading(false);
+  if (!data.ok) return;
+
+  const rows = data.data;
+  const today = new Date().toISOString().split("T")[0];
+  const todayRows = rows.filter(r => r.datetime.startsWith(today));
+  document.getElementById("stat-in").textContent   = todayRows.filter(r => r.type==="出勤").length;
+  document.getElementById("stat-out").textContent  = todayRows.filter(r => r.type==="退勤").length;
+  // 今月ユニーク出勤日
+  const monthDays = new Set(rows.filter(r=>r.type==="出勤").map(r=>r.datetime.substring(0,10)));
+  document.getElementById("stat-month").textContent = monthDays.size;
+
+  const tbody = document.getElementById("att-tbody");
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="4">データがありません</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => {
+    const dt = new Date(r.datetime);
+    const dtStr = `${dt.getFullYear()}/${String(dt.getMonth()+1).padStart(2,"0")}/${String(dt.getDate()).padStart(2,"0")} ${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")}`;
+    const badge = r.type === "出勤"
+      ? `<span class="badge badge-in">出勤</span>`
+      : `<span class="badge badge-out">退勤</span>`;
+    return `<tr>
+      <td>${dtStr}</td>
+      <td>${r.coachName}</td>
+      <td>${badge}</td>
+      <td><button class="btn-sm danger" onclick="deleteAttendance('${r.id}')">削除</button></td>
+    </tr>`;
+  }).join("");
+}
+
+async function deleteAttendance(id) {
+  if (!confirm("このレコードを削除しますか？")) return;
+  showLoading(true);
+  const res = await fetch(GAS_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "deleteAttendance", token, id })
+  });
+  showLoading(false);
+  const data = await res.json();
+  if (data.ok) { showToast("削除しました"); loadAttendance(); }
+  else showToast(data.error, true);
+}
+
+// ── レッスン ──
+async function loadLessons() {
+  showLoading(true);
+  const from  = document.getElementById("les-from").value;
+  const to    = document.getElementById("les-to").value;
+  const coach = document.getElementById("les-coach").value;
+  const params = new URLSearchParams({ action:"getLessons", token, dateFrom: from, dateTo: to });
+  if (coach) params.append("coach", coach);
+
+  const res  = await fetch(`${GAS_URL}?${params}`);
+  const data = await res.json();
+  showLoading(false);
+  if (!data.ok) return;
+
+  const rows = data.data;
+  const tbody = document.getElementById("les-tbody");
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="6">データがありません</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `<tr>
+    <td>${r.lessonDate}</td>
+    <td>${r.startTime}</td>
+    <td>${r.coachName}</td>
+    <td>${r.studentName}</td>
+    <td style="max-width:200px;word-break:break-all;font-size:0.82rem;color:var(--muted)">${r.notes || "—"}</td>
+    <td><button class="btn-sm danger" onclick="deleteLesson('${r.id}')">削除</button></td>
+  </tr>`).join("");
+}
+
+async function deleteLesson(id) {
+  if (!confirm("このレコードを削除しますか？")) return;
+  showLoading(true);
+  const res = await fetch(GAS_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "deleteLesson", token, id })
+  });
+  showLoading(false);
+  const data = await res.json();
+  if (data.ok) { showToast("削除しました"); loadLessons(); }
+  else showToast(data.error, true);
+}
+
+// ── UI ──
+function showPanel(name) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  document.getElementById(`panel-${name}`).classList.add("active");
+  document.getElementById(`nav-${name}`).classList.add("active");
+  if (name === "attendance") loadAttendance();
+  if (name === "lessons")    loadLessons();
+  if (name === "coaches")    loadCoaches();
+}
+
+let toastTimer;
+function showToast(msg, isErr = false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast" + (isErr ? " err" : "") + " show";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function showLoading(v) {
+  document.getElementById("loading").classList.toggle("show", v);
+}
+
+// セッション復元
+window.addEventListener("load", () => {
+  const saved = sessionStorage.getItem("hg_token");
+  if (saved) {
+    token = saved;
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    initApp();
+  }
+});
+</script>
+</body>
+</html>

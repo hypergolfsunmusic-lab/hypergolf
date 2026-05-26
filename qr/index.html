@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HYPER GOLF | QRコード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --green: #00c853;
+    --gold: #ffd600;
+    --bg: #0a0f0d;
+    --surface: #111a14;
+    --border: rgba(0,200,83,0.2);
+    --text: #e8f5e9;
+    --muted: #6a8f6e;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--green);
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+  .logo span { color: var(--gold); }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 40px;
+  }
+
+  .qr-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 40px 48px;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    position: relative;
+  }
+
+  .qr-instruction {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .qr-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  #qrcode {
+    margin: 0 auto 24px;
+    display: flex;
+    justify-content: center;
+  }
+  #qrcode canvas, #qrcode img {
+    border-radius: 12px;
+    border: 4px solid #fff;
+  }
+
+  .qr-url {
+    font-size: 0.72rem;
+    color: var(--muted);
+    word-break: break-all;
+    background: rgba(0,200,83,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 24px;
+  }
+
+  .corner {
+    position: absolute;
+    width: 24px; height: 24px;
+    border-color: var(--green);
+    border-style: solid;
+    opacity: 0.6;
+  }
+  .corner-tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; }
+  .corner-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; }
+  .corner-bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; }
+  .corner-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; }
+
+  .print-btn {
+    background: var(--green);
+    border: none;
+    border-radius: 12px;
+    padding: 14px 32px;
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: opacity 0.18s;
+  }
+  .print-btn:hover { opacity: 0.85; }
+
+  .steps {
+    margin-top: 32px;
+    max-width: 420px;
+    width: 100%;
+  }
+  .steps-title {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+  }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--green);
+    min-width: 20px;
+    line-height: 1.2;
+  }
+  .step-text { line-height: 1.5; color: var(--text); }
+
+  @media print {
+    body { background: white; color: #111; padding: 20px; }
+    .print-btn, .steps, .subtitle { display: none !important; }
+    .logo { color: #111; }
+    .logo span { color: #333; }
+    .qr-card { background: white; border: 2px solid #ccc; color: #111; }
+    .qr-instruction, .qr-sub { color: #333; }
+    .qr-url { background: #f5f5f5; border-color: #ccc; color: #666; }
+    .corner { border-color: #333; }
+  }
+</style>
+</head>
+<body>
+
+<div class="logo">HYPER <span>GOLF</span></div>
+<div class="subtitle">コーチ用 打刻QRコード</div>
+
+<div class="qr-card">
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <div class="qr-instruction">📱 QRコードをスキャン</div>
+  <div class="qr-sub">スマホのカメラで読み取って<br>出退勤・レッスン報告を行ってください</div>
+
+  <div id="qrcode"></div>
+
+  <div class="qr-url" id="coach-url">URLを設定中...</div>
+</div>
+
+<button class="print-btn" onclick="window.print()">🖨️ 印刷する</button>
+
+<div class="steps">
+  <div class="steps-title">▌ 使い方</div>
+  <div class="step">
+    <span class="step-num">1</span>
+    <span class="step-text">スマホのカメラでQRコードを読み取る</span>
+  </div>
+  <div class="step">
+    <span class="step-num">2</span>
+    <span class="step-text">自分の名前ボタンをタップして選択する</span>
+  </div>
+  <div class="step">
+    <span class="step-num">3</span>
+    <span class="step-text">「出勤」または「退勤」をタップして打刻完了</span>
+  </div>
+  <div class="step">
+    <span class="step-num">4</span>
+    <span class="step-text">レッスン後は「レッスン報告」から必要事項を入力して送信</span>
+  </div>
+</div>
+
+<script>
+  // ★ GitHub Pages公開後のコーチページURLに変更してください
+  // 例: https://your-org.github.io/hypergolf/coach/
+  const COACH_URL = window.location.origin + "/coach/";
+
+  document.getElementById("coach-url").textContent = COACH_URL;
+
+  new QRCode(document.getElementById("qrcode"), {
+    text: COACH_URL,
+    width: 240,
+    height: 240,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+</script>
+
+</body>
+</html>
