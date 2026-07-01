@@ -356,8 +356,8 @@
     <p class="section-title">▌ アクション</p>
     <div class="action-section">
       <div class="action-row">
-        <button class="btn btn-in" id="btn-in" disabled onclick="punch('出勤')">▶ 出勤</button>
-        <button class="btn btn-out" id="btn-out" disabled onclick="punch('退勤')">■ 退勤</button>
+        <button class="btn btn-in" id="btn-in" disabled onclick="checkLocationAndPunch('出勤')">▶ 出勤</button>
+        <button class="btn btn-out" id="btn-out" disabled onclick="checkLocationAndPunch('退勤')">■ 退勤</button>
       </div>
       <button class="btn btn-lesson" id="btn-lesson" disabled onclick="goLesson()">📋 レッスン報告</button>
     </div>
@@ -406,6 +406,69 @@
 // ★ GAS デプロイ後にURLを差し替えてください
 const GAS_URL = "https://script.google.com/macros/s/AKfycbx4qHtMRm9f0lMBaBXEPlCjAQHvUCaEGvxwTNbEGnxy1UPxKwPC0taCFRd8Zfhog55HEA/exec";
 
+// ★ 施設の座標と許可半径（メートル）
+const FACILITY_LAT = 34.123456;  // ← 実際の緯度に変更
+const FACILITY_LNG = 135.123456; // ← 実際の経度に変更
+const ALLOWED_RADIUS = 200;      // ← 半径200m以内のみ許可
+
+// 2点間の距離計算（メートル）
+function calcDistance(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2) * Math.sin(dLat/2)
+    + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180)
+    * Math.sin(dLng/2) * Math.sin(dLng/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+// 位置情報チェック付き打刻
+async function checkLocationAndPunch(type) {
+  if (!selectedCoach) return;
+
+  if (!navigator.geolocation) {
+    showToast("このブラウザは位置情報に対応していません", true);
+    return;
+  }
+
+  showLoading(true);
+  showToast("位置情報を確認中...");
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const dist = calcDistance(
+        pos.coords.latitude,
+        pos.coords.longitude,
+        FACILITY_LAT,
+        FACILITY_LNG
+      );
+
+      if (dist > ALLOWED_RADIUS) {
+        showLoading(false);
+        showToast(`施設から離れすぎています（${Math.round(dist)}m）`, true);
+        return;
+      }
+
+      // 範囲内なら打刻実行
+      await punch(type);
+    },
+    (err) => {
+      showLoading(false);
+      switch(err.code) {
+        case err.PERMISSION_DENIED:
+          showToast("位置情報の許可が必要です", true); break;
+        case err.POSITION_UNAVAILABLE:
+          showToast("位置情報を取得できませんでした", true); break;
+        case err.TIMEOUT:
+          showToast("位置情報の取得がタイムアウトしました", true); break;
+        default:
+          showToast("位置情報エラーが発生しました", true);
+      }
+    },
+    { timeout: 10000, maximumAge: 0, enableHighAccuracy: true }
+  );
+}
+  
 let selectedCoach = null;
 let coaches = [];
 
