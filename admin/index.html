@@ -578,13 +578,21 @@ async function loadAttendance() {
   const from  = document.getElementById("att-from").value;
   const to    = document.getElementById("att-to").value;
   const coach = document.getElementById("att-coach").value;
+
+  if (!from || !to) {
+    showToast("日付を選択してください", true);
+    showLoading(false);
+    return;
+  }
+
   const params = new URLSearchParams({ action:"getAttendance", token, dateFrom: from, dateTo: to });
   if (coach) params.append("coach", coach);
 
-  const res  = await fetch(`${GAS_URL}?${params}`);
-  const data = await res.json();
-  showLoading(false);
-  if (!data.ok) return;
+  try {
+    const res  = await fetch(`${GAS_URL}?${params}`);
+    const data = await res.json();
+    showLoading(false);
+    if (!data.ok) { showToast(data.error || "取得に失敗しました", true); return; }
 
   const rows = data.data;
   const today = new Date().toISOString().split("T")[0];
@@ -613,6 +621,10 @@ async function loadAttendance() {
       <td><button class="btn-sm danger" onclick="deleteAttendance('${r.id}')">削除</button></td>
     </tr>`;
   }).join("");
+} catch(e) {
+    showLoading(false);
+    showToast("通信エラーが発生しました", true);
+  }
 }
 
 async function deleteAttendance(id) {
@@ -634,13 +646,21 @@ async function loadLessons() {
   const from  = document.getElementById("les-from").value;
   const to    = document.getElementById("les-to").value;
   const coach = document.getElementById("les-coach").value;
+
+  if (!from || !to) {
+    showToast("日付を選択してください", true);
+    showLoading(false);
+    return;
+  }
+
   const params = new URLSearchParams({ action:"getLessons", token, dateFrom: from, dateTo: to });
   if (coach) params.append("coach", coach);
 
-  const res  = await fetch(`${GAS_URL}?${params}`);
-  const data = await res.json();
-  showLoading(false);
-  if (!data.ok) return;
+  try {
+    const res  = await fetch(`${GAS_URL}?${params}`);
+    const data = await res.json();
+    showLoading(false);
+    if (!data.ok) { showToast(data.error || "取得に失敗しました", true); return; }
 
   const rows = data.data;
   const tbody = document.getElementById("les-tbody");
@@ -656,6 +676,10 @@ async function loadLessons() {
     <td style="max-width:200px;word-break:break-all;font-size:0.82rem;color:var(--muted)">${r.notes || "—"}</td>
     <td><button class="btn-sm danger" onclick="deleteLesson('${r.id}')">削除</button></td>
   </tr>`).join("");
+} catch(e) {
+    showLoading(false);
+    showToast("通信エラーが発生しました", true);
+  }
 }
 
 async function deleteLesson(id) {
