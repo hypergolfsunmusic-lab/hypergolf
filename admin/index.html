@@ -496,7 +496,6 @@ function doLogout() {
 
 // ── 初期化 ──
 async function initApp() {
-  // 今日の日付をデフォルト
   const today = new Date().toISOString().split("T")[0];
   const monthStart = today.substring(0, 8) + "01";
   document.getElementById("att-from").value = monthStart;
@@ -505,7 +504,8 @@ async function initApp() {
   document.getElementById("les-to").value   = today;
 
   await loadCoaches();
-  loadAttendance();
+  await loadAttendance();
+  await loadLessons();
 }
 
 // ── コーチ ──
